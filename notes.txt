@@ -1,0 +1,5 @@
+- Show upcoming expense on a new page with a button that leads to that from the home page
+- I want the currency to be in naira
+- Improve the UI make the app beautiful the current UI is very basic
+- Not everything should be in the main.dart separate things into components in other files, utility functions, constants and other stuff
+ 
