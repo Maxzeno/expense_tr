@@ -5,7 +5,19 @@ import '../models/expense_entry.dart';
 import '../utils/date_helpers.dart';
 
 class AddExpenseSheet extends StatefulWidget {
-  const AddExpenseSheet({super.key});
+  const AddExpenseSheet({
+    this.initialExpense,
+    this.sheetTitle = 'Add expense',
+    this.sheetDescription =
+        'Save a one-time or recurring expense in naira on this device.',
+    this.submitLabel = 'Save expense',
+    super.key,
+  });
+
+  final ExpenseEntry? initialExpense;
+  final String sheetTitle;
+  final String sheetDescription;
+  final String submitLabel;
 
   @override
   State<AddExpenseSheet> createState() => _AddExpenseSheetState();
@@ -13,11 +25,30 @@ class AddExpenseSheet extends StatefulWidget {
 
 class _AddExpenseSheetState extends State<AddExpenseSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _categoryController = TextEditingController();
-  final _amountController = TextEditingController();
-  ExpenseFrequency _selectedFrequency = ExpenseFrequency.oneTime;
-  DateTime _selectedDate = startOfDay(DateTime.now());
+  late final TextEditingController _titleController;
+  late final TextEditingController _categoryController;
+  late final TextEditingController _amountController;
+  late ExpenseFrequency _selectedFrequency;
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialExpense = widget.initialExpense;
+    _titleController = TextEditingController(text: initialExpense?.title ?? '');
+    _categoryController = TextEditingController(
+      text: initialExpense?.category ?? '',
+    );
+    _amountController = TextEditingController(
+      text: initialExpense == null
+          ? ''
+          : initialExpense.amount.truncateToDouble() == initialExpense.amount
+          ? initialExpense.amount.toStringAsFixed(0)
+          : initialExpense.amount.toStringAsFixed(2),
+    );
+    _selectedFrequency = initialExpense?.frequency ?? ExpenseFrequency.oneTime;
+    _selectedDate = startOfDay(initialExpense?.startDate ?? DateTime.now());
+  }
 
   @override
   void dispose() {
@@ -51,6 +82,9 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
 
     Navigator.of(context).pop(
       ExpenseEntry(
+        id:
+            widget.initialExpense?.id ??
+            DateTime.now().microsecondsSinceEpoch.toString(),
         title: _titleController.text.trim(),
         category: _categoryController.text.trim(),
         amount: double.parse(_amountController.text.trim()),
@@ -93,12 +127,12 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Add expense',
+                    widget.sheetTitle,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Save a one-time or recurring expense in naira on this device.',
+                    widget.sheetDescription,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 20),
@@ -194,7 +228,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
-                      child: const Text('Save expense'),
+                      child: Text(widget.submitLabel),
                     ),
                   ),
                 ],

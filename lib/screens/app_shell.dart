@@ -72,6 +72,64 @@ class _ExpenseAppShellState extends State<ExpenseAppShell> {
     await _persistExpenses();
   }
 
+  Future<void> _editExpense(ExpenseEntry expense) async {
+    final updatedExpense = await showModalBottomSheet<ExpenseEntry>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => AddExpenseSheet(
+        initialExpense: expense,
+        sheetTitle: 'Edit expense',
+        sheetDescription:
+            'Update the details for this saved expense on this device.',
+        submitLabel: 'Update expense',
+      ),
+    );
+
+    if (updatedExpense == null) {
+      return;
+    }
+
+    setState(() {
+      final index = _expenses.indexWhere((item) => item.id == expense.id);
+      if (index != -1) {
+        _expenses[index] = updatedExpense;
+      }
+    });
+    await _persistExpenses();
+  }
+
+  Future<void> _deleteExpense(ExpenseEntry expense) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete expense?'),
+        content: Text(
+          'Remove ${expense.title} from this device? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true) {
+      return;
+    }
+
+    setState(() {
+      _expenses.removeWhere((item) => item.id == expense.id);
+    });
+    await _persistExpenses();
+  }
+
   void _openUpcomingPage(List<UpcomingExpense> upcoming) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -145,6 +203,8 @@ class _ExpenseAppShellState extends State<ExpenseAppShell> {
             isLoading: _isLoading,
             onAddExpense: _openAddExpenseSheet,
             onViewUpcoming: () => _openUpcomingPage(upcoming),
+            onEditExpense: _editExpense,
+            onDeleteExpense: _deleteExpense,
           ),
           SettingsScreen(
             expenses: _expenses,

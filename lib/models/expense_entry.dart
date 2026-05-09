@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../utils/date_helpers.dart';
 
 enum ExpenseFrequency {
@@ -16,6 +18,7 @@ enum ExpenseFrequency {
 
 class ExpenseEntry {
   const ExpenseEntry({
+    required this.id,
     required this.title,
     required this.category,
     required this.amount,
@@ -23,6 +26,7 @@ class ExpenseEntry {
     required this.frequency,
   });
 
+  final String id;
   final String title;
   final String category;
   final double amount;
@@ -36,16 +40,38 @@ class ExpenseEntry {
       'amount': amount,
       'startDate': startDate.toIso8601String(),
       'frequency': frequency.name,
+      'id': id,
     };
   }
 
   factory ExpenseEntry.fromJson(Map<String, dynamic> json) {
     return ExpenseEntry(
+      id:
+          json['id'] as String? ??
+          '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}',
       title: json['title'] as String,
       category: json['category'] as String,
       amount: (json['amount'] as num).toDouble(),
       startDate: DateTime.parse(json['startDate'] as String),
       frequency: ExpenseFrequency.values.byName(json['frequency'] as String),
+    );
+  }
+
+  ExpenseEntry copyWith({
+    String? id,
+    String? title,
+    String? category,
+    double? amount,
+    DateTime? startDate,
+    ExpenseFrequency? frequency,
+  }) {
+    return ExpenseEntry(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      amount: amount ?? this.amount,
+      startDate: startDate ?? this.startDate,
+      frequency: frequency ?? this.frequency,
     );
   }
 

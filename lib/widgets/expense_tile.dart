@@ -10,12 +10,16 @@ class ExpenseTile extends StatelessWidget {
     required this.entry,
     required this.date,
     this.showNextLabel = false,
+    this.onEdit,
+    this.onDelete,
     super.key,
   });
 
   final ExpenseEntry entry;
   final DateTime date;
   final bool showNextLabel;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,31 @@ class ExpenseTile extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                    if (onEdit != null || onDelete != null)
+                      PopupMenuButton<_ExpenseTileAction>(
+                        key: const Key('expenseMenuButton'),
+                        icon: const Icon(Icons.more_horiz_rounded),
+                        onSelected: (action) {
+                          switch (action) {
+                            case _ExpenseTileAction.edit:
+                              onEdit?.call();
+                            case _ExpenseTileAction.delete:
+                              onDelete?.call();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          if (onEdit != null)
+                            const PopupMenuItem(
+                              value: _ExpenseTileAction.edit,
+                              child: Text('Edit'),
+                            ),
+                          if (onDelete != null)
+                            const PopupMenuItem(
+                              value: _ExpenseTileAction.delete,
+                              child: Text('Delete'),
+                            ),
+                        ],
+                      ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -84,6 +113,8 @@ class ExpenseTile extends StatelessWidget {
     );
   }
 }
+
+enum _ExpenseTileAction { edit, delete }
 
 class _MiniBadge extends StatelessWidget {
   const _MiniBadge({required this.label});

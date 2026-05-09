@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('supports bottom navigation and preserves expense data', (
+  testWidgets('supports filtering, editing, navigation, and persistence', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -35,6 +35,31 @@ void main() {
     expect(find.text('No expenses yet'), findsNothing);
     expect(find.text('₦45'), findsWidgets);
 
+    await tester.enterText(
+      find.byKey(const Key('expenseSearchField')),
+      'transport',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No matching expenses'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('expenseSearchField')), 'gym');
+    await tester.pumpAndSettle();
+    expect(find.text('Gym'), findsWidgets);
+
+    await tester.ensureVisible(find.byKey(const Key('expenseMenuButton')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('expenseMenuButton')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('amountField')), '65');
+    await tester.ensureVisible(find.byKey(const Key('saveExpenseButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('saveExpenseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('₦65'), findsWidgets);
+
     await tester.ensureVisible(find.byKey(const Key('openUpcomingPageButton')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('openUpcomingPageButton')));
@@ -49,7 +74,12 @@ void main() {
     await tester.tap(find.byKey(const Key('settingsNavItem')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Manage local data, export reports, and keep a backup of your expenses.'), findsOneWidget);
+    expect(
+      find.text(
+        'Manage local data, export reports, and keep a backup of your expenses.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Export as CSV'), findsOneWidget);
     expect(find.text('Export as PDF'), findsOneWidget);
 
