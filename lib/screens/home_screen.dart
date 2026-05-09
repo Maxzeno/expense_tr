@@ -10,7 +10,6 @@ import '../widgets/add_expense_sheet.dart';
 import '../widgets/app_section_card.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/expense_tile.dart';
-import '../widgets/metric_card.dart';
 import '../widgets/stat_chip.dart';
 import 'upcoming_expenses_screen.dart';
 
@@ -114,36 +113,6 @@ class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
                     onAddExpense: _openAddExpenseSheet,
                     onViewUpcoming: () => _openUpcomingPage(upcoming),
                   ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: MetricCard(
-                          title: 'This month',
-                          value: formatNaira(monthTotalValue),
-                          subtitle: 'Scheduled spend for the current month',
-                          gradient: const LinearGradient(
-                            colors: [AppColors.ink, Color(0xFF29415E)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: MetricCard(
-                          title: 'Recurring',
-                          value: formatNaira(recurringValue),
-                          subtitle: 'Monthly equivalent of repeat expenses',
-                          gradient: const LinearGradient(
-                            colors: [AppColors.coral, AppColors.gold],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                   if (isEmpty) ...[
                     const SizedBox(height: 18),
                     const EmptyStateCard(
@@ -241,7 +210,7 @@ class _HeroBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Track spending in naira, stay ahead of recurring bills, and keep every expense saved on-device.',
+                      'Track your spending, stay ahead of recurring bills, and keep every expense saved on-device.',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Colors.white.withValues(alpha: 0.88),
                       ),
