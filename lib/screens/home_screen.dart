@@ -2,116 +2,57 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../models/expense_entry.dart';
-import '../models/upcoming_expense.dart';
-import '../services/expense_storage.dart';
 import '../utils/expense_calculations.dart';
 import '../utils/expense_display.dart';
-import '../widgets/add_expense_sheet.dart';
 import '../widgets/app_section_card.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/expense_tile.dart';
 import '../widgets/stat_chip.dart';
-import 'upcoming_expenses_screen.dart';
 
-class ExpenseHomeScreen extends StatefulWidget {
-  const ExpenseHomeScreen({super.key, this.storage = const ExpenseStorage()});
+class ExpenseHomeScreen extends StatelessWidget {
+  const ExpenseHomeScreen({
+    required this.expenses,
+    required this.isLoading,
+    required this.onAddExpense,
+    required this.onViewUpcoming,
+    super.key,
+  });
 
-  final ExpenseStorage storage;
-
-  @override
-  State<ExpenseHomeScreen> createState() => _ExpenseHomeScreenState();
-}
-
-class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
-  final List<ExpenseEntry> _expenses = [];
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadExpenses();
-  }
-
-  Future<void> _loadExpenses() async {
-    final expenses = await widget.storage.loadExpenses();
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      _expenses
-        ..clear()
-        ..addAll(expenses);
-      _isLoading = false;
-    });
-  }
-
-  Future<void> _persistExpenses() async {
-    await widget.storage.saveExpenses(_expenses);
-  }
-
-  Future<void> _openAddExpenseSheet() async {
-    final newExpense = await showModalBottomSheet<ExpenseEntry>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const AddExpenseSheet(),
-    );
-
-    if (newExpense == null) {
-      return;
-    }
-
-    setState(() {
-      _expenses.insert(0, newExpense);
-    });
-    await _persistExpenses();
-  }
-
-  void _openUpcomingPage(List<UpcomingExpense> upcoming) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => UpcomingExpensesScreen(upcoming: upcoming),
-      ),
-    );
-  }
+  final List<ExpenseEntry> expenses;
+  final bool isLoading;
+  final Future<void> Function() onAddExpense;
+  final VoidCallback onViewUpcoming;
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
+    if (isLoading) {
       return const Scaffold(
         body: SafeArea(child: Center(child: CircularProgressIndicator())),
       );
     }
 
     final now = DateTime.now();
-    final monthTotalValue = monthlyTotal(_expenses, now);
-    final recurringValue = monthlyRecurringCommitment(_expenses);
-    final upcoming = upcomingExpenses(_expenses, from: now, windowInDays: 30);
-    final isEmpty = _expenses.isEmpty;
+    final monthTotalValue = monthlyTotal(expenses, now);
+    final recurringValue = monthlyRecurringCommitment(expenses);
+    final isEmpty = expenses.isEmpty;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('addExpenseFab'),
-        onPressed: _openAddExpenseSheet,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Add expense'),
-      ),
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           const _BackdropDecor(),
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 130),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _HeroBanner(
                     totalValue: formatNaira(monthTotalValue),
                     recurringValue: formatNaira(recurringValue),
-                    categories: '${categoryCount(_expenses)}',
-                    onAddExpense: _openAddExpenseSheet,
-                    onViewUpcoming: () => _openUpcomingPage(upcoming),
+                    categories: '${categoryCount(expenses)}',
+                    onAddExpense: onAddExpense,
+                    onViewUpcoming: onViewUpcoming,
                   ),
                   if (isEmpty) ...[
                     const SizedBox(height: 18),
@@ -126,7 +67,7 @@ class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
                   AppSectionCard(
                     title: 'Saved expenses',
                     subtitle: 'Every one-time and recurring item on this phone',
-                    child: _expenses.isEmpty
+                    child: expenses.isEmpty
                         ? const EmptyStateCard(
                             icon: Icons.inbox_outlined,
                             title: 'No saved expenses',
@@ -135,7 +76,7 @@ class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
                             compact: true,
                           )
                         : Column(
-                            children: _expenses
+                            children: expenses
                                 .map(
                                   (entry) => ExpenseTile(
                                     entry: entry,
@@ -170,7 +111,7 @@ class _HeroBanner extends StatelessWidget {
   final String totalValue;
   final String recurringValue;
   final String categories;
-  final VoidCallback onAddExpense;
+  final Future<void> Function() onAddExpense;
   final VoidCallback onViewUpcoming;
 
   @override
@@ -246,22 +187,43 @@ class _HeroBanner extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Row(
-            spacing: 12,
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              OutlinedButton.icon(
-                key: const Key('openUpcomingPageButton'),
-                onPressed: onViewUpcoming,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.7)),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton.icon(
+                    key: const Key('addExpenseFab'),
+                    onPressed: onAddExpense,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.ink,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 16,
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Add expense'),
                   ),
-                ),
-                icon: const Icon(Icons.arrow_outward_rounded),
-                label: const Text('View upcoming'),
+                  OutlinedButton.icon(
+                    key: const Key('openUpcomingPageButton'),
+                    onPressed: onViewUpcoming,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 16,
+                      ),
+                    ),
+                    icon: const Icon(Icons.arrow_outward_rounded),
+                    label: const Text('View upcoming'),
+                  ),
+                ],
               ),
             ],
           ),

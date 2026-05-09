@@ -34,4 +34,9 @@ class ExpenseStorage {
         .toList();
     await preferences.setStringList(_storageKey, serializedExpenses);
   }
+
+  Future<void> clearExpenses() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.remove(_storageKey);
+  }
 }

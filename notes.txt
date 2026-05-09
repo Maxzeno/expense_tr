@@ -9,3 +9,9 @@
 
 then have a settings page where users can export export their info as csv or pdf
 and other basic things that will be nice to have
+
+------
+
+- They is no way to delete or edit and expense
+- Add filtering of expenses and stuff like that
+- Generate a simple logo for the app and set it up and also setup a native splash screen for the app

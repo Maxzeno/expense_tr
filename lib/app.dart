@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/home_screen.dart';
+import 'screens/app_shell.dart';
 import 'theme/app_theme.dart';
 
 class ExpenseTrackerApp extends StatelessWidget {
@@ -12,7 +12,7 @@ class ExpenseTrackerApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Expense Tracker',
       theme: buildAppTheme(),
-      home: const ExpenseHomeScreen(),
+      home: const ExpenseAppShell(),
     );
   }
 }

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('persists an expense and opens the upcoming page', (
+  testWidgets('supports bottom navigation and preserves expense data', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -42,6 +42,19 @@ void main() {
 
     expect(find.text('Upcoming schedule'), findsOneWidget);
     expect(find.text('Gym'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('settingsNavItem')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manage local data, export reports, and keep a backup of your expenses.'), findsOneWidget);
+    expect(find.text('Export as CSV'), findsOneWidget);
+    expect(find.text('Export as PDF'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('homeNavItem')));
+    await tester.pumpAndSettle();
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
