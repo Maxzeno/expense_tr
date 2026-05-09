@@ -3,3 +3,9 @@
 - Improve the UI make the app beautiful the current UI is very basic
 - Not everything should be in the main.dart separate things into components in other files, utility functions, constants and other stuff
  
+-----
+
+- Make the app have a bottom navigation bar (I suggest a hovering one with rounder edged and transparent around the sides and bottom maybe have only 10 padding on the sides and bottom)
+
+then have a settings page where users can export export their info as csv or pdf
+and other basic things that will be nice to have

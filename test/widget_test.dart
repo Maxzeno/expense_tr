@@ -14,7 +14,6 @@ void main() {
 
     expect(find.text('Expense Tracker'), findsOneWidget);
     expect(find.text('No expenses yet'), findsOneWidget);
-    expect(find.text('Nothing scheduled'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('addExpenseFab')));
     await tester.pumpAndSettle();
@@ -34,7 +33,6 @@ void main() {
     expect(find.text('Health'), findsWidgets);
     expect(find.text('Monthly'), findsWidgets);
     expect(find.text('No expenses yet'), findsNothing);
-    expect(find.text('Nothing scheduled'), findsNothing);
     expect(find.text('₦45'), findsWidgets);
 
     await tester.ensureVisible(find.byKey(const Key('openUpcomingPageButton')));

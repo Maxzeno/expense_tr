@@ -89,7 +89,6 @@ class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
     final monthTotalValue = monthlyTotal(_expenses, now);
     final recurringValue = monthlyRecurringCommitment(_expenses);
     final upcoming = upcomingExpenses(_expenses, from: now, windowInDays: 30);
-    final previewUpcoming = upcoming.take(3).toList();
     final isEmpty = _expenses.isEmpty;
 
     return Scaffold(
@@ -111,7 +110,6 @@ class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
                   _HeroBanner(
                     totalValue: formatNaira(monthTotalValue),
                     recurringValue: formatNaira(recurringValue),
-                    entries: '${_expenses.length}',
                     categories: '${categoryCount(_expenses)}',
                     onAddExpense: _openAddExpenseSheet,
                     onViewUpcoming: () => _openUpcomingPage(upcoming),
@@ -157,34 +155,6 @@ class _ExpenseHomeScreenState extends State<ExpenseHomeScreen> {
                   ],
                   const SizedBox(height: 18),
                   AppSectionCard(
-                    title: 'Upcoming window',
-                    subtitle: 'The next 30 days at a glance',
-                    trailing: TextButton(
-                      key: const Key('openUpcomingPageButton'),
-                      onPressed: () => _openUpcomingPage(upcoming),
-                      child: const Text('See all'),
-                    ),
-                    child: upcoming.isEmpty
-                        ? const EmptyStateCard(
-                            icon: Icons.event_busy_outlined,
-                            title: 'Nothing scheduled',
-                            message:
-                                'Once you add recurring or future one-time expenses, they will show up here.',
-                            compact: true,
-                          )
-                        : Column(
-                            children: previewUpcoming
-                                .map(
-                                  (item) => ExpenseTile(
-                                    entry: item.entry,
-                                    date: item.date,
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                  ),
-                  const SizedBox(height: 18),
-                  AppSectionCard(
                     title: 'Saved expenses',
                     subtitle: 'Every one-time and recurring item on this phone',
                     child: _expenses.isEmpty
@@ -223,7 +193,6 @@ class _HeroBanner extends StatelessWidget {
   const _HeroBanner({
     required this.totalValue,
     required this.recurringValue,
-    required this.entries,
     required this.categories,
     required this.onAddExpense,
     required this.onViewUpcoming,
@@ -231,7 +200,6 @@ class _HeroBanner extends StatelessWidget {
 
   final String totalValue;
   final String recurringValue;
-  final String entries;
   final String categories;
   final VoidCallback onAddExpense;
   final VoidCallback onViewUpcoming;
@@ -304,29 +272,16 @@ class _HeroBanner extends StatelessWidget {
             children: [
               StatChip(label: 'This month', value: totalValue),
               StatChip(label: 'Recurring', value: recurringValue),
-              StatChip(label: 'Entries', value: entries),
-              StatChip(label: 'Categories', value: categories),
+              StatChip(label: 'Category', value: categories),
             ],
           ),
           const SizedBox(height: 18),
-          Wrap(
+          Row(
             spacing: 12,
-            runSpacing: 12,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              FilledButton.icon(
-                onPressed: onAddExpense,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.ink,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
-                  ),
-                ),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Add expense'),
-              ),
               OutlinedButton.icon(
+                key: const Key('openUpcomingPageButton'),
                 onPressed: onViewUpcoming,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
